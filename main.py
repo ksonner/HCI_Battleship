@@ -97,7 +97,7 @@ def join_game():
     data = request.json
     
     # extract room code entered by player 
-    room_code = data["room_code"]
+    room_code = data["room_code"].upper()
     
     # check if room exists
     if room_code not in games:

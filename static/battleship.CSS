@@ -19,13 +19,57 @@ h1 {
 }
 
 .board-container {
-    display: inline-block;
-    margin-top: 30px;
-
     /* NEW: Add a panel around the game board */
     background-color: #173451;
     padding: 20px;
     border-radius: 12px;
+}
+
+.legend {
+    width: 260px;
+    padding: 15px;
+    border: 2px solid white;
+    border-radius: 10px;
+    background-color: rgba(255,255,255,.1);
+    color: white;
+}
+
+.legend h2 {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.legend-item{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.key-icon {
+    width: 40px;
+    font-size: 28px;
+    object-fit: contain;
+}
+
+.game-layout{
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 30px;
+    margin-top: 30px;
+}
+
+.board-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.legend-icon{
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
 }
 
 .top-labels {
