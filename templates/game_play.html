@@ -288,9 +288,16 @@
                         popup.style.display = "inline-block";
                         document.getElementById("main").classList.add("background");
                     } else {
-                        turnCheck = setInterval(() => {
-                            checkTurn();
-                        }, 500);
+                        // if I hit, I get to keep my turn
+                        if (data.hit) {
+                            myTurn = true;    
+                        } else {
+                            myTurn = false;
+                        
+                            turnCheck = setInterval(() => {
+                                checkTurn();
+                            }, 500);
+                        }
                     }
                 });
             });
@@ -383,7 +390,24 @@
                 }
             });
         }
-        </script>
+
+        setInterval(() => {
+            updateIncomingShots();
+            checkForWinner();
+        }, 1000);
+
+        // Play again button
+        document.getElementById("play-again-btn")
+            .addEventListener("click", () => {
+                // clear old game data
+                localStorage.removeItem("roomCode");
+                localStorage.removeItem("playerRole");
+                localStorage.removeItem("occupiedCells");
+                // Return to home screen 
+                window.location.href = "/";
+        });
+
+    </script>
 
 </body>
 </html>
