@@ -25,7 +25,7 @@ def create_room_code():
 # page routes 
 # -----------
 
-# home screen route
+# Return to Home Screen
 @app.route("/")
 def home():
     return render_template('home_screen.html')
@@ -356,9 +356,7 @@ def get_shots(room_code, player):
         "success": True,
         "shots": shots_against_me
     })    
-        
-                 
-
+  
 
 # ---------------    
 # start flask app

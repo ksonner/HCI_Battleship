@@ -8,6 +8,7 @@
     <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
 </head>
 
+<!--Join Textbox-->
 <body>
     <div class="container">
         <h1>Join Game</h1>
@@ -29,6 +30,12 @@
 
         </form>
     </div>
+
+    <!--Back Button-->
+    <button class="back-button"
+        onclick="window.location.href='/'">
+        ← Back
+    </button>
 
     <script>
         document.getElementById("joinForm")
