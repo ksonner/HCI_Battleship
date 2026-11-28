@@ -58,10 +58,10 @@
             </div> <!--board-container-->   
 
             <div class="button-container">
-                <button id="randomize-button">
+                <button class="button" id="randomize-button">
                     <span class="key-icon">🎲</span>
                 </button>
-                <button id="ready-button">
+                <button class="button" id="ready-button">
                     <span class="key-icon">Ready</span>
                 </button>
             </div> <!--button-container-->
@@ -74,12 +74,20 @@
             <h2>Controls</h2>
 
                 <div class="legend-item">
+                    <span class="key-icon">R</span>
+                    <span>Rotate Selected Ship<br></span>
+                </div>
+                
+                <div class="legend-item">
                     <img src="{{ url_for('static', filename='arrow_key.png') }}"
                     class="legend-icon">
-                    <Span>/</span>
-                    <span class="key-icon">R</span>
-                    <span>Rotate Ship</span>
-                </div>    
+                    <span>Move Selection / Move Selected Ship</span>
+                </div>
+
+                <div class="legend-item">
+                    <span class="key-icon-enter">Enter</span>
+                    <span>Select / Deselect Ship</span>
+                </div>
 
                 <div class="legend-item">
                     <img src="{{ url_for('static', filename='cursor.png') }}"

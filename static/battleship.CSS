@@ -51,6 +51,14 @@ h1 {
     font-size: 28px;
     object-fit: contain;
 }
+
+.key-icon-enter {
+    width: 70px;
+    font-size: 28px;
+    object-fit: contain;
+    text-align: left;
+}
+
 #ready-button, #randomize-button {
     height: 60px;
 }
