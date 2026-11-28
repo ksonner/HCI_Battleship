@@ -124,6 +124,12 @@
 
         var turnCheck;
 
+        selectedCell = "opponent-A1";
+        selectX = 1;
+        selectY = 1;
+        selectionVisible = false;
+        letters = "ABCDEFGHIJ";
+
         occupiedCells = localStorage.getItem("occupiedCells").split(",");
 
         function createShip(startCell, length, direction, shipType, offset = 0, fake = false) {
@@ -232,6 +238,63 @@
             console.error(error);
         });
 
+        function fireShot(cell) {
+            if(!myTurn){
+                return;
+            }
+
+            if(gameEnded){
+                return;
+            }
+
+            if(cell.classList.contains("shot")){
+                return;
+            }
+
+            fetch("/fire_shot", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    room_code: localStorage.getItem("roomCode"),
+                    player: localStorage.getItem("playerRole"),
+                    target: cell.id
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(!data.success) {
+                    alert(data.message);
+                    return;
+                }
+                if(data.hit) {
+                    cell.style.backgroundColor = "red";
+                } else {
+                    cell.style.backgroundColor = "lightgray";
+                }
+                cell.classList.add("shot");
+
+                if(data.game_over){
+                    document.getElementById(selectedCell).classList.remove("selected");
+                    gameEnded = true;
+
+                    const popup =
+                    document.getElementById("game-over-popup");
+                    const message = 
+                    document.getElementById("game-over-message");
+
+                    message.textContent = "YOU WIN!";
+                    popup.style.display = "inline-block";
+                    document.getElementById("main").classList.add("background");
+                } else {
+                    turnCheck = setInterval(() => {
+                        checkTurn();
+                    }, 500);
+                };
+            });
+        };
+
         // clicking oppenent's board to send a shot
         document    
         .querySelectorAll(
@@ -239,61 +302,82 @@
         )
         .forEach(cell => {
             cell.addEventListener('click', () => {
-
-                if(!myTurn){
-                    return;
-                }
-
-                if(gameEnded){
-                    return;
-                }
-
-                if(cell.classList.contains("shot")){
-                    return;
-                }
-
-                fetch("/fire_shot", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        room_code: localStorage.getItem("roomCode"),
-                        player: localStorage.getItem("playerRole"),
-                        target: cell.id
-                    })
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if(!data.success) {
-                        alert(data.message);
-                        return;
-                    }
-                    if(data.hit) {
-                        cell.style.backgroundColor = "red";
-                    } else {
-                        cell.style.backgroundColor = "lightgray";
-                    }
-                    cell.classList.add("shot");
-
-                    if(data.game_over){
-                        gameEnded = true;
-
-                        const popup =
-                        document.getElementById("game-over-popup");
-                        const message = 
-                        document.getElementById("game-over-message");
-
-                        message.textContent = "YOU WIN!";
-                        popup.style.display = "inline-block";
-                        document.getElementById("main").classList.add("background");
-                    } else {
-                        turnCheck = setInterval(() => {
-                            checkTurn();
-                        }, 500);
-                    }
-                });
+                if (selectionVisible) {
+                    selectionVisible = false;
+                    document.getElementById(selectedCell).classList.remove("selected");
+                };
+                fireShot(cell);
             });
+        });
+
+        arrows = document.addEventListener("keydown", function(event) {
+            if (myTurn &! gameEnded) {
+                switch (event.key) {
+                    case "ArrowUp":
+                    case "ArrowDown":
+                    case "ArrowLeft":
+                    case "ArrowRight":
+                        if (!selectionVisible) {
+                            selectionVisible = true;
+                            document.getElementById(selectedCell).classList.add("selected");
+                            break;
+                        };
+
+                        switch (event.key) {
+                            case "ArrowUp":
+                                if (selectY > 1) {
+                                    selectY--;
+                                } else {
+                                    selectY = 10;
+                                };
+                                break;
+                            case "ArrowDown":
+                                if (selectY < 10) {
+                                    selectY++;
+                                } else {
+                                    selectY = 1;
+                                };
+                                break;
+                            case "ArrowLeft":
+                                if (selectX > 1) {
+                                    selectX--;
+                                } else {
+                                    selectX = 10;
+                                };
+                                break;
+                            case "ArrowRight":
+                                if (selectX < 10) {
+                                    selectX++;
+                                } else {
+                                    selectX = 1;
+                                };
+                                break;
+                        };
+
+                        document.getElementById(selectedCell).classList.remove("selected");
+                        selectedCell = "opponent-".concat(letters[selectX - 1].concat(selectY.toString()));
+                        document.getElementById(selectedCell).classList.add("selected");
+                        break;
+
+                    case "Escape":
+                        if (selectionVisible) {
+                            selectionVisible = false;
+                            document.getElementById(selectedCell).classList.remove("selected");
+                        };
+                        break;
+
+                    case "Enter":
+                    case "Return":
+                        if (!selectionVisible) {
+                            selectionVisible = true;
+                            document.getElementById(selectedCell).classList.add("selected");
+                            break;
+                        };
+                        fireShot(document.getElementById(selectedCell));
+                        break;
+
+                };
+            };
         });
 
         function checkTurn() {
@@ -370,6 +454,7 @@
                     return;
                 }
                 if(data.winner !== playerRole) {
+                    document.getElementById(selectedCell).classList.remove("selected");
                     gameEnded = true;
 
                     const popup =

@@ -53,10 +53,10 @@
 
         </div>
             <div class="button-container">
-                <button id="randomize-button">
+                <button class="button" id="randomize-button">
                     Randomize
                 </button>
-                <button id="ready-button">
+                <button class="button" id="ready-button">
                     Ready
                 </button>
             </div>
@@ -75,11 +75,14 @@
         let selectedShip = null;
         let draggedShip = null;
 
+        selectedCell = "A1";
+        selectX = 1;
+        selectY = 1;
+        selectionVisible = false;
+
         dragOffset = 0;
 
         ships = [];
-
-        gameStart = false;
 
         function clearHighlights() {
             document
@@ -92,12 +95,14 @@
             });
         };
 
-        function getCoveredCells(startCellId, length, direction) {
+        function getCoveredCells(startCellId, length, direction, coords = false, startCol = 0, startRow = 0) {
             if (startCellId === undefined) {
                 return null;
             };
-            const startCol = letters.indexOf(startCellId[0]);
-            const startRow = parseInt(startCellId.substring(1));
+            if (!coords) {
+                startCol = letters.indexOf(startCellId[0]);
+                startRow = parseInt(startCellId.substring(1));
+            }
             const cells = [];
             for (let i = 0; i < length; i++) {
                 let col = startCol;
@@ -107,12 +112,29 @@
                 } else {
                     row += i;
                 };
-                if (col < 0 || col > 9 || row < 1 || row > 10) {
-                    return null;
+                if (!(col < 0 || col > 9 || row < 1 || row > 10)) {
+                    cells.push(letters[col] + row);;
                 };
-                cells.push(letters[col] + row);
             };
-            return cells;
+            invalid = false;
+            if (cells.length > 0) {
+                console.log(length);
+                console.log(cells.length);
+                cells.forEach(id => {
+                    curCell = document.getElementById(id);
+                    if ((occupiedCells.includes(curCell.id) && (shipStartCells[occupiedCells.indexOf(curCell.id)] !== selectedShip.dataset.startCell)) || (length > cells.length)) {
+                        invalid = true;
+                        if (!(curCell.classList.contains("invalid-drop"))) {
+                            curCell.classList.add("invalid-drop");
+                        };
+                    } else if (!(curCell.classList.contains("valid-drop"))) {
+                        curCell.classList.add("valid-drop");
+                    };
+                });
+            } else {
+                invalid = false;
+            };
+            return invalid;
         };
 
         // Milestone 2: Create a ship using its starting cell, length, and direction
@@ -386,40 +408,38 @@
         selectedShip = null;
         for (const element of cellList) {
             element.addEventListener("click", function(event) {
-                if (!gameStart) {
-                    cell = element.id;
-                    index = occupiedCells.indexOf(cell);
-                    if (index !== -1) {
-                        var startCell = shipStartCells[index];
-                        newSelection = true;
+                cell = element.id;
+                index = occupiedCells.indexOf(cell);
+                if (index !== -1) {
+                    var startCell = shipStartCells[index];
+                    newSelection = true;
+                    if (selectedShip !== null) {
+                        if (selectedShip.dataset.startCell === startCell) {
+                            newSelection = false;
+                            selectedShip.classList.remove("selected");
+                            selectedShip = null;
+                        };
+                    };
+                    if (newSelection) {
                         if (selectedShip !== null) {
-                            if (selectedShip.dataset.startCell === startCell) {
-                                newSelection = false;
-                                selectedShip.classList.remove("selected");
-                                selectedShip = null;
-                            };
-                        };
-                        if (newSelection) {
-                            if (selectedShip !== null) {
-                                selectedShip.classList.remove("selected");
-                                selectedShip = null;
-                            };
-
-                            for (const ship of ships) {
-                                if (ship.dataset.startCell === startCell) {
-                                    selectedShip = ship;
-                                    break;
-                                };
-                            };
+                            selectedShip.classList.remove("selected");
+                            selectedShip = null;
                         };
 
-                    } else if (selectedShip !== null) {
-                        replaceShip(cell);
+                        for (const ship of ships) {
+                            if (ship.dataset.startCell === startCell) {
+                                selectedShip = ship;
+                                break;
+                            };
+                        };
                     };
 
-                    if(selectedShip !== null) {
-                        selectedShip.classList.add("selected");
-                    };
+                } else if (selectedShip !== null) {
+                    replaceShip(cell);
+                };
+
+                if(selectedShip !== null) {
+                    selectedShip.classList.add("selected");
                 };
             });
 
@@ -500,6 +520,11 @@
             });
 
             element.addEventListener("mousedown", function(event) {
+                clearHighlights();
+                if (selectionVisible) {
+                    selectionVisible = false;
+                    document.getElementById(selectedCell).classList.remove("selected");
+                }
                 if (draggedShip !== null) {
                     draggedShip = null;
                     for(const ship of ships) {
@@ -521,32 +546,144 @@
 
         // using r or arrow keys to rotate ships
         document.addEventListener("keydown", function(event) {
-            if (!gameStart) {
-                if (!selectedShip) {
-                    return;
-                };
-
-                for (i = 0; i < shipStartCells.length; i++) {
-                    if (shipStartCells[i] === selectedShip.dataset.startCell) {
-                        document.getElementById(occupiedCells[i]).classList.remove("hover");
+            switch (event.key) {
+                case "ArrowUp":
+                case "ArrowDown":
+                case "ArrowLeft":
+                case "ArrowRight":
+                    if (!selectionVisible) {
+                        selectionVisible = true;
+                        if (selectedShip === null) {
+                            document.getElementById(selectedCell).classList.add("selected");
+                            break;
+                        } else {
+                            selectedCell = selectedShip.dataset.startCell;
+                            selectX = letters.indexOf(selectedCell[0]) + 1;
+                            selectY = parseInt(selectedCell.substring(1));
+                        };
                     };
-                };
 
-                if (event.key.toLowerCase() !== "r" && event.key !== "ArrowLeft" &&
-                event.key !== "ArrowRight") {
-                    return;
-                };
+                    switch (event.key) {
+                        case "ArrowUp":
+                            if (selectY > 1) {
+                                selectY--;
+                            } else {
+                                selectY = 10;
+                            };
+                            break;
+                        case "ArrowDown":
+                            if (selectY < 10) {
+                                selectY++;
+                            } else {
+                                selectY = 1;
+                            };
+                            break;
+                        case "ArrowLeft":
+                            if (selectX > 1) {
+                                selectX--;
+                            } else {
+                                selectX = 10;
+                            };
+                            break;
+                        case "ArrowRight":
+                            if (selectX < 10) {
+                                selectX++;
+                            } else {
+                                selectX = 1;
+                            };
+                            break;
+                    };
 
-                cell = selectedShip.dataset.startCell;
-                if (selectedShip.dataset.direction === "horizontal") {
-                    replaceShip(cell, false, "vertical");
-                } else {
-                    replaceShip(cell, false, "horizontal");
-                };
+                    document.getElementById(selectedCell).classList.remove("selected");
+                    selectedCell = letters[selectX - 1].concat(selectY.toString());
+                    if (selectedShip !== null) {
+                        clearHighlights();
+                        for (i = 0; i < shipStartCells.length; i++) {
+                            if (shipStartCells[i] === selectedShip.dataset.startCell) {
+                                if (occupiedCells[i] !== selectedShip.dataset.startCell) {
+                                    document.getElementById(occupiedCells[i]).classList.remove("hover");
+                                };
+                            };
+                        };
+                        getCoveredCells(selectedCell, selectedShip.dataset.length, selectedShip.dataset.direction);
+                        replaceShip(selectedCell);
+                        selectedShip.classList.add("selected");
+                    } else {
+                        document.getElementById(selectedCell).classList.add("selected");
+                    };
 
-                if(selectedShip !== null) {
-                    selectedShip.classList.add("selected");
-                };
+                    break;
+
+                case "Escape":
+                    if (selectionVisible) {
+                        selectionVisible = false;
+                        document.getElementById(selectedCell).classList.remove("selected");
+                    };
+                    break;
+
+                case "Enter":
+                case "Return":
+                    if (!selectionVisible) {
+                        selectionVisible = true;
+                        document.getElementById(selectedCell).classList.add("selected");
+                        break;
+                    };
+                    clearHighlights();
+                    if (selectedShip !== null) {
+                        selectedShip.classList.remove("selected");
+                        selectedShip = null;
+                        document.getElementById(selectedCell).classList.add("selected");
+                    } else if ((cell = occupiedCells.indexOf(selectedCell)) !== -1) {
+                        startCell = shipStartCells[cell];
+
+                        for (const ship of ships) {
+                            if (ship.dataset.startCell === startCell) {
+                                selectedShip = ship;
+                                break;
+                            };
+                        };
+                        document.getElementById(selectedCell).classList.remove("selected");
+                        selectedShip.classList.add("selected");
+                        selectedCell = selectedShip.dataset.startCell;
+                        selectX = letters.indexOf(selectedCell[0]) + 1;
+                        selectY = parseInt(selectedCell.substring(1));
+                        getCoveredCells(selectedCell, selectedShip.dataset.length, selectedShip.dataset.direction);
+                    };
+                    break;
+
+                case "r":
+                case "R":
+                    if (!selectedShip) {
+                        return;
+                    };
+
+                    for (i = 0; i < shipStartCells.length; i++) {
+                        if (shipStartCells[i] === selectedShip.dataset.startCell) {
+                            document.getElementById(occupiedCells[i]).classList.remove("hover");
+                        };
+                    };
+                    var cell;
+                    if (selectionVisible) {
+                        cell = selectedCell;
+                    } else {
+                        cell = selectedShip.dataset.startCell;
+                    };
+                    if (selectedShip.dataset.direction === "horizontal") {
+                        replaceShip(cell, false, "vertical");
+                    } else {
+                        replaceShip(cell, false, "horizontal");
+                    };
+
+                    if(selectedShip !== null) {
+                        selectedShip.classList.add("selected");
+                        clearHighlights();
+                        if (selectionVisible) {
+                            clearHighlights();
+                            getCoveredCells(selectedCell, selectedShip.dataset.length, selectedShip.dataset.direction);
+                        };
+                    };
+                    break;
+
             };
         });
 
@@ -573,44 +710,29 @@
                     };
                 };
 
-                var cellId;
-
                 cellId = cell.id;
 
+                x = letters.indexOf(cellId[0]);
+                y = parseInt(cellId.substring(1));
+
                 if (dragOffset != 0) {
-                    i = grid.indexOf(cellId);
                     if (selectedShip.dataset.direction === "horizontal") {
-                        cellId = grid[i - dragOffset];
+                        x -= dragOffset;
                     } else {
-                        cellId = grid[i - (10 * dragOffset)];
+                        y -= dragOffset;
                     };
                 };
 
-                const cells=
+                invalid =
                     getCoveredCells(
                         cellId,
                         parseInt(draggedShip.dataset.length),
-                        draggedShip.dataset.direction
+                        draggedShip.dataset.direction,
+                        true,
+                        x,
+                        y
                 );
 
-                if (cells === null) {
-                    event.dataTransfer.dropEffect = "none";
-                    return;
-                };
-
-                invalid = false;
-
-                cells.forEach(id => {
-                    curCell = document.getElementById(id);
-                    if (occupiedCells.includes(curCell.id) && (shipStartCells[occupiedCells.indexOf(curCell.id)] !== draggedShip.dataset.startCell)) {
-                        invalid = true;
-                        if (!(curCell.classList.contains("invalid-drop"))) {
-                            curCell.classList.add("invalid-drop");
-                        };
-                    } else if (!(curCell.classList.contains("valid-drop"))) {
-                        curCell.classList.add("valid-drop");
-                    };
-                });
                 if (invalid) {
                     event.dataTransfer.dropEffect = "none";
                 } else {
@@ -696,16 +818,10 @@
         document
         .getElementById("ready-button")
         .addEventListener("click", function() {
-            randButton = document.getElementById("randomize-button");
-            if (randButton.parentNode) {
-                randButton.parentNode.removeChild(randButton);
-            };
-
             if (selectedShip !== null) {
                 selectedShip.classList.remove("selected");
                 selectedShip = null;
             };
-            gameStart = true;
             localStorage.setItem("occupiedCells", occupiedCells);
             fetch("/save_ships",{
                 method: "POST",
