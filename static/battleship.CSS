@@ -51,6 +51,10 @@ h1 {
     font-size: 28px;
     object-fit: contain;
 }
+#ready-button, #randomize-button {
+    height: 60px;
+}
+
 
 .game-layout{
     display: flex;
