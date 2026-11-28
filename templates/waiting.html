@@ -16,7 +16,7 @@
 <body>
 
 <h1>Waiting For Opponent</h1>
-<p>
+<p id="waiting-message">
     Waiting for the other player
     to finish placing ships...
 </p>
@@ -24,7 +24,9 @@
 <div id="start-popup" class="popup">
     Both Players Are Ready!
     <br></br>
-    Game starts in 5 seconds...
+    Game starts in 
+    <span id="countdown">5</span> 
+    seconds...
 </div>
 
 <script>
@@ -43,15 +45,27 @@
         .then(data => {
             if (data.ready && !gameStarting) {
                 gameStarting = true;
-                document.getElementById("start-popup").style.display = "block";
-                setTimeout(() => {
-                    window.location.href = "/game_play";
-                }, 5000);
+                document.getElementById("waiting-message").style.display = "none";
+                document.getElementById("start-popup").style.display = "block"
+                
+                // 5 second countdown
+                let countdown = 5;
+                const countdownElement = document.getElementById("countdown");
+                countdownElement.textContent = countdown;
+                const timer = setInterval(() => {
+                    countdown--;
+                    countdownElement.textContent = countdown;
+                    if (countdown <= 0){
+                        clearInterval(timer);
+                        window.location.href = "/game_play";
+                    }    
+                }, 1000);
             }
+            
         });
     }, 1000);
 
 
 </script>
 </body>
-</head>
+</html>
