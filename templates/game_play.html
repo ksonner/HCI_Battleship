@@ -468,7 +468,24 @@
                 }
             });
         }
-        </script>
+
+        setInterval(() => {
+            updateIncomingShots();
+            checkForWinner();
+        }, 1000);
+
+        // Play again button
+        document.getElementById("play-again-btn")
+            .addEventListener("click", () => {
+                // clear old game data
+                localStorage.removeItem("roomCode");
+                localStorage.removeItem("playerRole");
+                localStorage.removeItem("occupiedCells");
+                // Return to home screen 
+                window.location.href = "/";
+        });
+
+    </script>
 
 </body>
 </html>

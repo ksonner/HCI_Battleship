@@ -66,3 +66,39 @@ p {
 p + p {
     margin-top: 8px;
 }
+
+button {
+    position: absolute;
+    top: 20px;
+    left:20px;
+    padding: 10px 15px;
+
+    /* CHANGED: Ocean blue button border */
+    border: 1px solid #3189b5;
+
+    /* CHANGED: Ocean blue button */
+    background-color: #3189b5;
+
+    color: white;
+    cursor: pointer;
+
+    /* NEW: Rounded button corners */
+    border-radius: 6px;
+
+    /* NEW: Smooth hover effect */
+    transition: background-color 0.2s ease;
+}
+
+button:hover {
+    /* CHANGED: Brighter blue when hovering */
+    background-color: #65c7ed;
+
+    /* NEW: Dark text on hover */
+    color: #0b1d33;
+}
+
+/* NEW: Yellow outline for keyboard accessibility */
+button:focus-visible {
+    outline: 3px solid #ffcc00;
+    outline-offset: 3px;
+}

@@ -16,51 +16,90 @@
 <body>
 
     <h1>Battleship</h1>
+    <div class="game-layout">
 
-    <div class="board-container">
+        <div class="board-section">
 
-        <!-- Top Labels -->
-        <div class="top-labels">
-            <div class="corner"></div>
-            <div>A</div>
-            <div>B</div>
-            <div>C</div>
-            <div>D</div>
-            <div>E</div>
-            <div>F</div>
-            <div>G</div>
-            <div>H</div>
-            <div>I</div>
-            <div>J</div>
-        </div>
+            <div class="board-container">
 
-        <!-- Game Grid -->
-        <div class="board">
+                <!-- Top Labels -->
+                <div class="top-labels">
+                    <div class="corner"></div>
+                    <div>A</div>
+                    <div>B</div>
+                    <div>C</div>
+                    <div>D</div>
+                    <div>E</div>
+                    <div>F</div>
+                    <div>G</div>
+                    <div>H</div>
+                    <div>I</div>
+                    <div>J</div>
+                </div> <!--top-labels-->
 
-            {% for row in range(1, 11) %}
+                <!-- Game Grid -->
+                <div class="board">
 
-                <div class="row-label">{{ row }}</div>
+                    {% for row in range(1, 11) %}
 
-                {% for col in range(10) %}
+                        <div class="row-label">{{ row }}</div>
 
-                    <div class="cell"
-                         id="{{ ('ABCDEFGHIJ'[col]) }}{{ row }}">
-                    </div>
+                        {% for col in range(10) %}
 
-                {% endfor %}
+                            <div class="cell"
+                                id="{{ ('ABCDEFGHIJ'[col]) }}{{ row }}">
+                            </div>
 
-            {% endfor %}
+                        {% endfor %}
 
-        </div>
+                    {% endfor %}
+
+                </div> <!--board-->
+            </div> <!--board-container-->   
+
             <div class="button-container">
-                <button class="button" id="randomize-button">
-                    Randomize
+                <button id="randomize-button">
+                    <span class="key-icon">🎲</span>
                 </button>
-                <button class="button" id="ready-button">
-                    Ready
+                <button id="ready-button">
+                    <span class="key-icon">Ready</span>
                 </button>
-            </div>
-    </div>
+            </div> <!--button-container-->
+
+        </div> <!--board-section-->
+           
+
+        <!--Legend-->
+        <div class="legend">
+            <h2>Controls</h2>
+
+                <div class="legend-item">
+                    <img src="{{ url_for('static', filename='arrow_key.png') }}"
+                    class="legend-icon">
+                    <Span>/</span>
+                    <span class="key-icon">R</span>
+                    <span>Rotate Ship</span>
+                </div>    
+
+                <div class="legend-item">
+                    <img src="{{ url_for('static', filename='cursor.png') }}"
+                    class="legend-icon">
+                    <span>Select / Deselect Ship</span>
+                </div>
+
+                <div class="legend-item">
+                    <img src="{{ url_for('static', filename='cursor.png') }}"
+                    class="legend-icon">
+                    <span>Click Empty Cell to Move Selected Ship OR Select and Drag Ship</span>
+                </div>
+
+                <div class="legend-item">
+                    <span class="key-icon">🎲</span>
+                    <span>Randomize Ship Placement</span>
+                </div>
+            
+        </div> <!--legend-->
+    </div>  <!--game-layout-->        
 
     <!-- Milestone 2: Create detailed ships on the Battleship board -->
     <script>

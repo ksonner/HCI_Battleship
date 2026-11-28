@@ -25,7 +25,7 @@ def create_room_code():
 # page routes 
 # -----------
 
-# home screen route
+# Return to Home Screen
 @app.route("/")
 def home():
     return render_template('home_screen.html')
@@ -97,7 +97,7 @@ def join_game():
     data = request.json
     
     # extract room code entered by player 
-    room_code = data["room_code"]
+    room_code = data["room_code"].upper()
     
     # check if room exists
     if room_code not in games:
@@ -281,11 +281,11 @@ def fire_shot():
                 break
         if hit: 
             break
-    
-    if player == "host":
-        game["turn"] = "guest"
-    else:
-        game["turn"] = "host"
+    if not hit:
+        if player == "host":
+            game["turn"] = "guest"
+        else:
+            game["turn"] = "host"
      
     # check if victory after a successfull hit        
     if player == "host":
@@ -356,9 +356,7 @@ def get_shots(room_code, player):
         "success": True,
         "shots": shots_against_me
     })    
-        
-                 
-
+  
 
 # ---------------    
 # start flask app
