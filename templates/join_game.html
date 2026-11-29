@@ -38,40 +38,59 @@
     </button>
 
     <script>
+        // Listen for the Join Game form submission 
         document.getElementById("joinForm")
             .addEventListener("submit", async (event) => {
 
+                // Prevent the browser from refreshing the page 
                 event.preventDefault();
 
+                // Get the room code entered by the player 
                 const roomCode = 
                     document.getElementById("roomCode").value;
 
+                // Send the room code to the server
+                // to attemot joining the game 
                 const response = await fetch("/join_game", {
                     method: "POST", 
                     headers: {
                         "Content-Type": "application/json"
                     },
+                    // Convert room code into JSON format 
                     body: JSON.stringify({
                         room_code: roomCode
                     })
                 });
 
+                // Convert the server response into JSON 
                 const data = await response.json();
                 
+                // Display the server response message 
+                // (success or error) on the page 
                 document.getElementById("message")
                     .textContent = data.message;
                 
+                // Output join status to the browser console     
                 console.log("Join response:", data);
 
+                // If the room was successfully joined 
                 if (data.success) {
+
+                    // Save the room code locally so into
+                    // can be used on future pages 
                     localStorage.setItem(
                         "roomCode",
                         roomCode
                     );
+
+                    // Mark this player as the guest 
                     localStorage.setItem(
                         "playerRole",
                         "guest"
                     );
+
+                    // Debugging output to verify data
+                    // was stored correctly 
                     console.log(
                         "Room Code:",
                         localStorage.getItem("roomCode"),
@@ -82,6 +101,8 @@
                     );
                     console.log("Redirecting to Battleship..."
                     );
+
+                    // Send player to battleship.html
                     window.location.href = "/battleship";
                 }
                 
