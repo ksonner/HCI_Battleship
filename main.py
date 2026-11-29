@@ -6,7 +6,9 @@ import string
 # creating the flask app
 app = Flask(__name__)
 
-# dictionary to store all active game rooms
+# Stores all active games using room code as the key
+# Each game contains player information, ship position 
+# shots fired, turn order and game status  
 games = {}
 
 # creates a random 6-char room code 
@@ -39,14 +41,18 @@ def join_page():
 def start_game():
     return render_template('create_game.html')
 
+# Displays the ship placement screen where
+# players arrange their ships before the game begins
 @app.route("/battleship")
 def battleship():
     return render_template('battleship.html')
 
+# Displays the main Battleship gameplay screen 
 @app.route("/game_play")
 def game_play():
     return render_template("game_play.html")
 
+# Displays the waiting page until both players finish placing their ships 
 @app.route("/waiting")
 def waiting():
     return render_template("waiting.html")
@@ -85,6 +91,7 @@ def new_game():
     }
     return jsonify({"room_code": room_code, "role": "host"})
 
+
 # allows a player to join an existing game room
 @app.route("/join_game", methods=["POST"])
 def join_game():
@@ -116,6 +123,8 @@ def join_game():
         "message": "Joined game successfully"
     })
     
+    
+# Saves a player's ship locations after the player presses the Ready button    
 @app.route("/save_ships", methods=["POST"])
 def save_ships():
     
@@ -142,6 +151,9 @@ def save_ships():
         "message": "Ships saved successfully"
     })
     
+    
+# Returns ship locations for the current player
+# and the opponent's ships when needed    
 @app.route("/get_ships/<room_code>/<player>") 
 def get_ships(room_code, player):
     if room_code not in games:
@@ -159,6 +171,9 @@ def get_ships(room_code, player):
             "opponent_ships": games[room_code]["host_ships"]
         })    
     
+    
+# Checks whether a second player has joined 
+# the room and the game is ready to begin     
 @app.route("/game_status/<room_code>")
 def game_status(room_code):
     if room_code not in games:
@@ -171,6 +186,9 @@ def game_status(room_code):
         "players": player_count
     })    
     
+    
+# Marks a player as ready after ship placement 
+# has been completed     
 @app.route("/player_ready", methods=["POST"])
 def player_Ready():
     data = request.json
@@ -187,6 +205,9 @@ def player_Ready():
         games[room_code]["guest_ready"] = True
     return jsonify({"success": True})
 
+
+# Checks whether both players have pressed
+# the Ready button and are prepared to begin 
 @app.route("/ready_status/<room_code>")
 def ready_status(room_code):
     if room_code not in games:
@@ -203,9 +224,13 @@ def ready_status(room_code):
         "guest_ready": game["guest_ready"]
     })
     
+    
+# Determines whether every cell occupied by every 
+# ship has been hit by enemy shots     
 def all_ships_sunk(ships, shots):
     letters = "ABCDEFGHIJ"
     
+    # Check every position occupied by each ship 
     for ship in ships:
         start = ship["startCell"]
         length = int(ship['length']) 
@@ -214,6 +239,7 @@ def all_ships_sunk(ships, shots):
         col = letters.index(start[0])       
         row = int(start[1:])
         
+        # Calculate each cell occupied by the ship 
         for i in range(length):
             if direction == "horizontal":
                 cell = letters[col + i] + str(row)
@@ -224,7 +250,8 @@ def all_ships_sunk(ships, shots):
     return True        
            
     
-# fire shot route    
+# Processes a player's attack, determines whether it was 
+# a hit or miss, changes turns, and checks for game winner     
 @app.route("/fire_shot", methods=["POST"])
 def fire_shot():
     
@@ -242,20 +269,28 @@ def fire_shot():
             "message": "Not your turn"
         })
     
+    # Remove the frontend board prefix so
+    # the coordinate matches the server format 
     target = target.replace("opponent-", "")
     
+    # Record the target location in the player's shot history 
     if player == "host":
         game["host_shots"].append(target)
     else:
         game["guest_shots"].append(target)
     
+    # Track whether the shot hits an enemy ship 
     hit = False
     
+    # Determines which fleet should be checked 
+    # based on who fired the shot 
     if player == "host":
         enemy_ships = game["guest_ships"]
     else:
         enemy_ships = game["host_ships"]
          
+    # Check whether the targeted cell overlaps 
+    # with enemy ship location      
     for ship in enemy_ships:
         start = ship["startCell"]
         length = int(ship["length"])
@@ -302,7 +337,8 @@ def fire_shot():
         ):
             game["game_over"] = True
             game["winner"] = "guest"                
-                
+     
+    # Send the shot result back to the client             
     return jsonify({
         "success": True,
         "hit": hit,
@@ -311,7 +347,10 @@ def fire_shot():
         "game_over": game["game_over"],
         "winner": game["winner"]
     })                    
+ 
     
+# Returns whose turn it currently is 
+# so the client can enable and disable moves     
 @app.route("/turn_status/<room_code>")   
 def turn_status(room_code):
     if room_code not in games:
@@ -322,6 +361,8 @@ def turn_status(room_code):
         "turn": games[room_code]["turn"]
     }) 
     
+    
+# Returns information about whether the game has ended and who has won     
 @app.route("/winner_status/<room_code>")
 def winner_status(room_code):
     if room_code not in games:
@@ -336,7 +377,9 @@ def winner_status(room_code):
         "winner": game["winner"]
     })   
     
-# retrieve opponents shots 
+    
+# Returns all shots fired by the opponent
+# so the player's board can be updated 
 @app.route("/get_shots/<room_code>/<player>")
 def get_shots(room_code, player):
     if room_code not in games:
