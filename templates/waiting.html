@@ -30,33 +30,47 @@
 </div>
 
 <script>
-
-    const room_code = 
-    localStorage.getItem("roomCode");
-
+    // Prevent the coutdown from starting multiple times 
     let gameStarting = false;
 
-    // check every second if the both players are ready
+    // check every second if the both players have finished 
+    // placing their ships 
     setInterval(() => {
+        // Request the current ready status from the server 
         fetch(
             `/ready_status/${localStorage.getItem("roomCode")}`
         )
+        // Convert the server response into JSON 
         .then(response => response.json())
+
+        // Process the returned ready status 
         .then(data => {
+            // Start the countdown only once both players are ready 
             if (data.ready && !gameStarting) {
+                // Mark the game as starting 
                 gameStarting = true;
+                // Hide the waiting message 
                 document.getElementById("waiting-message").style.display = "none";
+                // Display the game start popup 
                 document.getElementById("start-popup").style.display = "block"
                 
                 // 5 second countdown
                 let countdown = 5;
+                // Reference the countdown text element 
                 const countdownElement = document.getElementById("countdown");
+                // Display the initial coutndown value 
                 countdownElement.textContent = countdown;
+                // Decrease the countdown every second 
                 const timer = setInterval(() => {
+                    // Reduce the coutdown value 
                     countdown--;
+                    // Update the countdown on screen 
                     countdownElement.textContent = countdown;
+                    // When the countdown reaches zero 
                     if (countdown <= 0){
+                        // Stop the countdown timer 
                         clearInterval(timer);
+                        // Move both players to the game_play.html
                         window.location.href = "/game_play";
                     }    
                 }, 1000);
