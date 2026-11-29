@@ -177,6 +177,10 @@ def get_ships(room_code, player):
 # the room and the game is ready to begin     
 @app.route("/game_status/<room_code>")
 def game_status(room_code):
+    
+    print("GAME STATUS REQUEST: ", room_code)
+    print("AVAILABLE GAMES: ", list(games.keys()))
+    
     if room_code not in games:
         return jsonify({"ready": False})
     
@@ -211,6 +215,7 @@ def player_Ready():
 # the Ready button and are prepared to begin 
 @app.route("/ready_status/<room_code>")
 def ready_status(room_code):
+    room_code = room_code.upper()
     if room_code not in games:
         return jsonify({"ready": False})
     

@@ -277,10 +277,12 @@
 
             ship.draggable = true;
             ship.addEventListener("dragstart", function(event) {
+                console.log("DRAG START");
                 draggedShip = ship;
             });
 
             ship.addEventListener("mouseover", function(event) {
+                console.log("MOUSE DOWN");
                 for (i = 0; i < shipStartCells.length; i++) {
                     if (shipStartCells[i] === ship.dataset.startCell) {
                         if (occupiedCells[i] !== ship.dataset.startCell) {
@@ -595,7 +597,7 @@
                     for(const ship of ships) {
                         ship.style.pointerEvents = "none";
                     };
-                    event.dataTransfer.effectAllowed = "moveNone";
+                    event.dataTransfer.effectAllowed = "move";
                 };
             });
 
@@ -831,6 +833,7 @@
             });
 
             cell.addEventListener("drop", function(event) {
+                console.log("DROP");
                 event.preventDefault();
                 dropShip(cell);
             });
