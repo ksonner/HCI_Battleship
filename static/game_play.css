@@ -1,3 +1,6 @@
+/*------------------------
+GAME PLAY LAYOUT
+--------------------------*/
 .game-area {
     display: flex;
     justify-content: center;
@@ -16,18 +19,25 @@
     margin-top: 0;
 }
 
+/*------------------------
+BOARD INTERACTION
+--------------------------*/
+/*Prevent clicks on the player's board*/
 .board.yours {
     pointer-events: none;
 }
-
+/*Allow row labels to remian interactive*/
 .row-label {
     pointer-events: auto;
 }
-
+/*Ships should not intercept mouse clicks*/
 .ship {
     pointer-events: none;
 }
 
+/*------------------------
+POPUPS AND SCREEN OVERLAY
+--------------------------*/
 .popup {
     display: none;
 
@@ -48,9 +58,11 @@
     text-align: center;
 
     z-index: 9999;
+
+    /*Darkens the screen behind the popup*/
     box-shadow: 0 0 0 9999px rgba(0,0,0,0.6);
 }
-
+/*Prevent interaction with the game baord while a popup is displayed*/
 .background {
     pointer-events: none;
 }
@@ -59,15 +71,14 @@
     pointer-events: none;
 }
 
-
-.popup{
-    display: none;
-}
-
+/*Shows popup when JavaScript adds the class*/
 .popup.show{
     display: block;
 }
 
+/*------------------------
+HIT EFFECTS
+--------------------------*/
 .fire-hit{
     position: absolute;
     top: 0;
@@ -78,5 +89,7 @@
     background-size: cover;
     background-position: center;
     pointer-events: none;
+    
+    /*Keep fire above ships and cells*/ 
     z-index: 1000;
 }
