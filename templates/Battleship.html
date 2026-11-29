@@ -109,28 +109,40 @@
         </div> <!--legend-->
     </div>  <!--game-layout-->        
 
-    <!-- Milestone 2: Create detailed ships on the Battleship board -->
+    
     <script>
+        // Get every game baord cell on the page
         cellList = document.getElementsByClassName("cell");
 
+        // Store all board cell IDs in order for later lookup
         grid = [];
 
         for (const element of cellList) {
+
+            // Add each cell's ID to the grid array
             grid.push(element.id);
         };
 
+        // Currently selected ship for movement or rotation
         let selectedShip = null;
+        // Ship currently being dragged with the mouse 
         let draggedShip = null;
 
+        // Starting keyboard selection position 
         selectedCell = "A1";
         selectX = 1;
         selectY = 1;
+
+        // Tracks whether the keyboard selection cursor in visible 
         selectionVisible = false;
 
+        // Offset between the dragged ship and cursor location
         dragOffset = 0;
 
+        // Stores all ship DOM objects currently on the board 
         ships = [];
 
+        // Removes all placement highlights from the board 
         function clearHighlights() {
             document
                 .querySelectorAll(".valid-drop, .invalid-drop")
@@ -142,15 +154,19 @@
             });
         };
 
+        // Determines which cells a ship would occupy 
+        // and highlight valid or invalid placement areas
         function getCoveredCells(startCellId, length, direction, coords = false, startCol = 0, startRow = 0) {
             if (startCellId === undefined) {
                 return null;
             };
             if (!coords) {
+                // Convert cell ID into board coordinates
                 startCol = letters.indexOf(startCellId[0]);
                 startRow = parseInt(startCellId.substring(1));
             }
             const cells = [];
+            // Calculate every cell covered by the ship 
             for (let i = 0; i < length; i++) {
                 let col = startCol;
                 let row = startRow;
@@ -169,6 +185,7 @@
                 console.log(cells.length);
                 cells.forEach(id => {
                     curCell = document.getElementById(id);
+                    // Check for collosions or off-baord placement 
                     if ((occupiedCells.includes(curCell.id) && (shipStartCells[occupiedCells.indexOf(curCell.id)] !== selectedShip.dataset.startCell)) || (length > cells.length)) {
                         invalid = true;
                         if (!(curCell.classList.contains("invalid-drop"))) {
@@ -184,17 +201,17 @@
             return invalid;
         };
 
-        // Milestone 2: Create a ship using its starting cell, length, and direction
+        // Create a ship using its starting cell, length, and direction
         function createShip(startCell, length, direction, shipType) {
 
-            // Milestone 2: Find the starting cell
+            // Find the starting cell
             const cell = document.getElementById(startCell);
 
             if (!cell) {
                 return;
             };
 
-            // Milestone 2: Create the main ship container
+            // Create the main ship container
             const ship = document.createElement("div");
             const inner = document.createElement("div");
             ship.id = shipType;
@@ -208,7 +225,7 @@
 
             ships.push(ship);
 
-            // Milestone 2: Set the ship size based on its length
+            // Set the ship size based on its length
             ship.style.width = length * 50 + "px";
             ship.style.height = "50px";
 
@@ -218,32 +235,32 @@
             inner.style.top = "8px";
             inner.style.left = "4px";
 
-            // Milestone 2: Create the metallic ship hull
+            // Create the metallic ship hull
             const hull = document.createElement("div");
             hull.classList.add("ship-hull");
             inner.appendChild(hull);
 
-            // Milestone 2: Create the raised deck
+            // Create the raised deck
             const deck = document.createElement("div");
             deck.classList.add("ship-deck");
             inner.appendChild(deck);
 
-            // Milestone 2: Create the command bridge
+            // Create the command bridge
             const bridge = document.createElement("div");
             bridge.classList.add("ship-bridge");
             inner.appendChild(bridge);
 
-            // Milestone 2: Create the front gun turret
+            // Create the front gun turret
             const frontTurret = document.createElement("div");
             frontTurret.classList.add("ship-turret", "front-turret");
             inner.appendChild(frontTurret);
 
-            // Milestone 2: Create the rear gun turret
+            // Create the rear gun turret
             const rearTurret = document.createElement("div");
             rearTurret.classList.add("ship-turret", "rear-turret");
             inner.appendChild(rearTurret);
 
-            // Milestone 2: Add small details to the ship deck
+            // Add small details to the ship deck
             const detail = document.createElement("div");
             detail.classList.add("ship-detail");
             inner.appendChild(detail);
@@ -283,17 +300,20 @@
                 };
             });
 
-            // Milestone 2: Add the completed ship to the board
+            // Add the completed ship to the board
             ship.appendChild(inner);
             cell.appendChild(ship);
         };
 
         letters = "ABCDEFGHIJ";
 
+        // Creates a valid ship position and prevents 
+        // overlapping or out-of-bounds placement 
         function initShip(length, random, x, y, rotation) {
             collision = false;
             do {
                 collision = false;
+                // Generate random coordinates when randmon placement is requested 
                 if (random) {
                     x = Math.floor(Math.random() * 10 + 1);
                     y = Math.floor(Math.random() * 10 + 1);
@@ -331,9 +351,11 @@
                         cells.push(pos);
                         startCells.push(position);
                     };
+                    // Check whether any ship positions overlap 
                     if (cells.some(v => occupiedCells.indexOf(v) >= 0)) {
                         collision = true;
                     } else {
+                        // Save occupied positions if placement is valid 
                         occupiedCells = occupiedCells.concat(cells);
                         shipStartCells = shipStartCells.concat(startCells);
                         return [position, rotation];
@@ -354,7 +376,7 @@
         // ship on the cell at the same index in occupiedCells.
         shipStartCells = [];
 
-        // Milestone 2: starting position for ships
+        // starting position for ships
         function randomizeShips(first = false) {
             cells = document.getElementsByClassName("cell");
             if (!first) {
@@ -387,6 +409,8 @@
 
         randomizeShips(true);
 
+        // Moves or rotates a ship by removing it from 
+        // its current position and placing it elsewhere
         function replaceShip(cell, random = false, shipRot = selectedShip.dataset.direction) {
             shipType = selectedShip.dataset.shipType;
             node = document.getElementById(shipType);
@@ -396,9 +420,12 @@
             newX = letters.indexOf(cell[0]) + 1;
             newY = parseInt(cell.slice(1));
             shipLength = parseInt(selectedShip.dataset.length);
+
+            // Save current placement in case repositioning fails 
             oldOccupied = Array.from(occupiedCells);
             oldStartCells = Array.from(shipStartCells);
 
+            // Remove ship from current board location 
             if (node.parentNode) {
                 node.parentNode.removeChild(node);
             };
@@ -439,6 +466,7 @@
                 };
                 return true;
             } else {
+                // Restore original position if move is invalid 
                 occupiedCells = oldOccupied;
                 shipStartCells = oldStartCells;
                 createShip(oldCell, shipLength, selectedShip.dataset.direction, shipType);
@@ -454,6 +482,8 @@
 
         selectedShip = null;
         for (const element of cellList) {
+            // Handels selecting, deselecting, and moving ships
+            // when the player clicks on board cells 
             element.addEventListener("click", function(event) {
                 cell = element.id;
                 index = occupiedCells.indexOf(cell);
@@ -490,6 +520,8 @@
                 };
             });
 
+            // Highlights all cells occupied by a ship 
+            // when the mouse moves over part of the ship 
             element.addEventListener("mouseover", function(event) {
                 index = occupiedCells.indexOf(element.id);
                 if (index !== -1) {
@@ -511,6 +543,7 @@
                 };
             });
 
+            // Removes ship highlighting when the mouse leaves 
             element.addEventListener("mouseleave", function(event) {
                 index = occupiedCells.indexOf(element.id);
                 if (index !== -1) {
@@ -735,6 +768,7 @@
         });
 
         document.querySelectorAll(".cell").forEach(cell => {
+            // Continiously checks whether the current ship location is a valid drop position
             cell.addEventListener("dragover", function(event) {
                 event.preventDefault();
 
@@ -802,6 +836,7 @@
             });
         });
 
+        // Finalizes ship placement after dragging
         function dropShip(cell) {
             if(!draggedShip) {
                 return;
@@ -827,6 +862,7 @@
             success = false;
 
             if (cellId !== undefined) {
+                // Attempt to place ship in the new location 
                 success = replaceShip(cellId);
             };
 
@@ -869,7 +905,9 @@
                 selectedShip.classList.remove("selected");
                 selectedShip = null;
             };
+            // Save occupied ship cells for gameplay screen 
             localStorage.setItem("occupiedCells", occupiedCells);
+            // Send ship locations to the server
             fetch("/save_ships",{
                 method: "POST",
                 headers:{
@@ -884,6 +922,7 @@
             .then(response => response.json())
             .then(data => {
                 if(data.success) {
+                    // Notify server that ship placement is complete
                     fetch("/player_ready", {
                         method: "POST",
                         headers: {
@@ -895,6 +934,7 @@
                         })
                     })
                     .then(() => {
+                        // Move player to waiting screen 
                         window.location.href = "/waiting";
                     });
 
@@ -904,6 +944,8 @@
             });
         });
 
+        // Randomize either the selected ship or 
+        // all ships if no ship is currently selected 
         document.getElementById("randomize-button").addEventListener("click", function() {
             if (selectedShip !== null) {
                 replaceShip("A1", true);
