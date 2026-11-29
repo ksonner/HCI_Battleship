@@ -119,29 +119,33 @@
           
 
     <script>
+        // Stores the current state of the game 
         let myTurn = false;
         let gameEnded = false;
-
         var turnCheck;
 
+        // Stores keyboard navigation information 
         selectedCell = "opponent-A1";
         selectX = 1;
         selectY = 1;
         selectionVisible = false;
-        letters = "ABCDEFGHIJ";
 
+        // Board helper data
+        letters = "ABCDEFGHIJ";
         occupiedCells = localStorage.getItem("occupiedCells").split(",");
 
-        function createShip(startCell, length, direction, shipType, offset = 0, fake = false) {
+        // creates and displays a ship on the players board
+        // Builds all visual ship comonents and positions them 
+        function createShip(startCell, length, direction, shipType) {
 
-            // Milestone 2: Find the starting cell
+            // Find the starting cell
             const cell = document.getElementById(startCell);
 
             if (!cell) {
                 return;
             };
 
-            // Milestone 2: Create the main ship container
+            // Create the main ship container
             const ship = document.createElement("div");
             const inner = document.createElement("div");
             ship.id = shipType;
@@ -153,7 +157,7 @@
             ship.dataset.shipType = shipType;
             ship.dataset.startCell = startCell;
 
-            // Milestone 2: Set the ship size based on its length
+            // Set the ship size based on its length
             ship.style.width = length * 50 + "px";
             ship.style.height = "50px";
 
@@ -163,32 +167,32 @@
             inner.style.top = "8px";
             inner.style.left = "4px";
 
-            // Milestone 2: Create the metallic ship hull
+            // Create the metallic ship hull
             const hull = document.createElement("div");
             hull.classList.add("ship-hull");
             inner.appendChild(hull);
 
-            // Milestone 2: Create the raised deck
+            // Create the raised deck
             const deck = document.createElement("div");
             deck.classList.add("ship-deck");
             inner.appendChild(deck);
 
-            // Milestone 2: Create the command bridge
+            // Create the command bridge
             const bridge = document.createElement("div");
             bridge.classList.add("ship-bridge");
             inner.appendChild(bridge);
 
-            // Milestone 2: Create the front gun turret
+            // Create the front gun turret
             const frontTurret = document.createElement("div");
             frontTurret.classList.add("ship-turret", "front-turret");
             inner.appendChild(frontTurret);
 
-            // Milestone 2: Create the rear gun turret
+            // Create the rear gun turret
             const rearTurret = document.createElement("div");
             rearTurret.classList.add("ship-turret", "rear-turret");
             inner.appendChild(rearTurret);
 
-            // Milestone 2: Add small details to the ship deck
+            // Add small details to the ship deck
             const detail = document.createElement("div");
             detail.classList.add("ship-detail");
             inner.appendChild(detail);
@@ -203,7 +207,7 @@
                 ship.style.transform = "rotate(90deg)";
             };
 
-            // Milestone 2: Add the completed ship to the board
+            // Add the completed ship to the board
             ship.appendChild(inner);
             cell.appendChild(ship);
         };
@@ -214,6 +218,7 @@
         const playerRole =
             localStorage.getItem("playerRole");
         
+        // Load and display the player's ships from the server 
         fetch(`/get_ships/${roomCode}/${playerRole}`)
         .then(response => response.json())
         .then(data => {
@@ -238,19 +243,22 @@
             console.error(error);
         });
 
+        // Fires a shot at an opponent cell and updates the board based on the results
         function fireShot(cell) {
+            // Ignore input if it isn't your turn 
             if(!myTurn){
                 return;
             }
-
+            // Ignore input if the game is over
             if(gameEnded){
                 return;
             }
-
+            // Prevent firing at the same location twice 
             if(cell.classList.contains("shot")){
                 return;
             }
-
+            
+            // Send shot information to the server 
             fetch("/fire_shot", {
                 method: "POST",
                 headers: {
@@ -268,13 +276,17 @@
                     alert(data.message);
                     return;
                 }
+
+                // Update the cell based on whether the shot was a hit or a miss  
                 if(data.hit) {
                     cell.style.backgroundColor = "red";
+                    addFireEffect(cell.id);
                 } else {
                     cell.style.backgroundColor = "lightgray";
                 }
                 cell.classList.add("shot");
-
+                
+                // Display the victory popup if the game is over 
                 if(data.game_over){
                     document.getElementById(selectedCell).classList.remove("selected");
                     gameEnded = true;
@@ -310,9 +322,11 @@
             });
         });
 
-        arrows = document.addEventListener("keydown", function(event) {
-            if (myTurn &! gameEnded) {
+        // Keyboard controls fro navigating the opponent board 
+        document.addEventListener("keydown", function(event) {
+            if (myTurn && !gameEnded) {
                 switch (event.key) {
+                    // Move selection cursor around the board 
                     case "ArrowUp":
                     case "ArrowDown":
                     case "ArrowLeft":
@@ -358,7 +372,8 @@
                         selectedCell = "opponent-".concat(letters[selectX - 1].concat(selectY.toString()));
                         document.getElementById(selectedCell).classList.add("selected");
                         break;
-
+                    
+                    // Clear the current selection
                     case "Escape":
                         if (selectionVisible) {
                             selectionVisible = false;
@@ -366,6 +381,7 @@
                         };
                         break;
 
+                    // Fire at the selected square     
                     case "Enter":
                     case "Return":
                         if (!selectionVisible) {
@@ -380,6 +396,7 @@
             };
         });
 
+        // Determines whose turn it is and controls popup visibility 
         function checkTurn() {
             fetch(`/turn_status/${roomCode}`)
             .then(response => response.json())
@@ -416,6 +433,7 @@
             }, 500);
         };
 
+        // Updated the player's board with shots received from the opponent 
         function updateIncomingShots(){
             fetch(`/get_shots/${roomCode}/${playerRole}`)
             .then(response => response.json())
@@ -429,12 +447,17 @@
                     if(!cell){
                         return;
                     }
+
+                    // Skip locations that have already been porcessed previously
                     if(cell.classList.contains("incoming-shot")){
                         return;
                     }
                     cell.classList.add("incoming-shot");
+
+                    // Determine whether the incoming shot was a hit or a miss 
                     if (occupiedCells.includes(cell.id)) {
                         cell.style.backgroundColor = "red";
+                        addFireEffect(cell.id);
                     } else {
                         cell.style.backgroundColor = "lightgray";
                     };
@@ -443,6 +466,7 @@
             });
         };
         
+        // Deteremines whether the game has ended and displays the appropriate win or lose popup
         function checkForWinner(){
             if(gameEnded){
                 return;
@@ -469,12 +493,13 @@
             });
         }
 
+        // Repeatedly check for incoming shots and game status 
         setInterval(() => {
             updateIncomingShots();
             checkForWinner();
         }, 1000);
 
-        // Play again button
+        // Returns the player to the home screen and clears saved game data from local storage
         document.getElementById("play-again-btn")
             .addEventListener("click", () => {
                 // clear old game data
@@ -484,6 +509,22 @@
                 // Return to home screen 
                 window.location.href = "/";
         });
+
+        // Adds the fire GIF to cell that contains a successful hit
+        function addFireEffect(cellId) {
+            const cell = document.getElementById(cellId);
+            if (!cell) {
+                return;
+            }
+            // prevent duplicates
+            if (cell.querySelector(".fire-hit")){
+                return;
+            }
+            // Create and attach the fire effect 
+            const fire = document.createElement("div");
+            fire.classList.add("fire-hit");
+            cell.appendChild(fire);
+        }
 
     </script>
 

@@ -1,7 +1,3 @@
-# import pygame 
-# import sounddevice as sd 
-# from faster_whisper import WhisperModel
-# import numpy as np 
 import socket # for peer-to-peer communication
 from flask import Flask, render_template, request, jsonify 
 import random
