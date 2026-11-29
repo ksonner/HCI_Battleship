@@ -1,23 +1,23 @@
 
+/*-----------
+GLOBAL RESET
+-------------*/
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
+/*------------
+PAGE LAYOUT
+--------------*/
 body {
     font-family: Arial, sans-serif;
-
-    /* CHANGED: Dark navy Battleship background */
     background-color: #0b1d33;
-
-    /* CHANGED: White text */
     color: white;
-
     display: flex;
     justify-content: center;
     align-items: center;
-
     height: 100vh;
 }
 
@@ -25,98 +25,81 @@ body {
     text-align: center;
 }
 
+/*-------------
+PAGE TITLE
+---------------*/
 h1 {
     margin-bottom: 20px;
-
-    /* NEW: Make the heading stand out */
     color: #ffffff;
 }
 
+/*-------------
+JOIN GAME FORM
+---------------*/
 form {
     display: flex;
     gap: 10px;
 }
 
+/*---------------
+ROOM CODE INPUT
+-----------------*/
 input {
     padding: 10px;
-
-    /* CHANGED: Ocean blue input border */
     border: 1px solid #3189b5;
-
-    font-size: 16px;
-
-    /* NEW: Dark blue input background */
     background-color: #173451;
-
-    /* NEW: White text when entering room code */
     color: white;
-
-    /* NEW: Rounded input corners */
     border-radius: 6px;
 }
 
-/* NEW: Make placeholder text easier to read */
+/* Input placeholder text */
 input::placeholder {
     color: #b8d9eb;
 }
 
-/* NEW: Highlight the input when selected */
+/* Keybaord accessibility highlight */
 input:focus-visible {
     outline: 3px solid #ffcc00;
     outline-offset: 2px;
 }
 
+/*-------------
+BUTTON STYLING
+---------------*/
 button {
     padding: 10px 20px;
-
-    /* CHANGED: Ocean blue button border */
     border: 1px solid #3189b5;
-
-    /* CHANGED: Ocean blue button */
     background-color: #3189b5;
-
     color: white;
     cursor: pointer;
-
-    /* NEW: Rounded button corners */
     border-radius: 6px;
-
-    /* NEW: Smooth hover effect */
     transition: background-color 0.2s ease;
 }
 
+/*Button hover effect*/
 button:hover {
-    /* CHANGED: Brighter blue when hovering */
     background-color: #65c7ed;
-
-    /* NEW: Dark text on hover */
     color: #0b1d33;
 }
 
-/* NEW: Yellow outline for keyboard accessibility */
+/*Keybaord accessibility highlight*/
 button:focus-visible {
     outline: 3px solid #ffcc00;
     outline-offset: 3px;
 }
 
+/*---------------
+BACK BUTTON
+-----------------*/
 .back-button{
     position: absolute;
     top: 20px;
     left: 20px;
     padding: 10px 15px;
-
-    /* CHANGED: Ocean blue button border */
     border: 1px solid #3189b5;
-
-    /* CHANGED: Ocean blue button */
     background-color: #3189b5;
-
     color: white;
     cursor: pointer;
-
-    /* NEW: Rounded button corners */
     border-radius: 6px;
-
-    /* NEW: Smooth hover effect */
     transition: background-color 0.2s ease;
 }
