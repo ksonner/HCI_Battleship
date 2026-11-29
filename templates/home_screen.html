@@ -6,18 +6,20 @@
     <title>Battleship</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='home_screen.css') }}">
     <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
-    <h1>Welcome to Battleship</h1>
 </head>
 <body>
-    <div class="button-group">
-        <button onclick="window.location.href='/start'">
-            Start Game
-        </button>
+    <div class="container">
+        <h1>Welcome to Battleship</h1>
+        <div class="button-group">
+            <button onclick="window.location.href='/start'">
+                Start Game
+            </button>
     
-        <button onclick="window.location.href='/join'">
-            Join Game
-        </button>
-    </div>    
+            <button onclick="window.location.href='/join'">
+                Join Game
+            </button>
+        </div>
+    </div>        
 </body>
 </html>
 
