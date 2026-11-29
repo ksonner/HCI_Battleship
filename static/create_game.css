@@ -1,23 +1,23 @@
 
+/*----------------
+GLOBAL RESET
+------------------*/
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
+/*-----------------
+PAGE LAYOUT
+-------------------*/
 body {
     font-family: Arial, sans-serif;
-
-    /* CHANGED: Dark navy Battleship background */
     background-color: #0b1d33;
-
-    /* CHANGED: White text for better contrast */
     color: white;
-
     display: flex;
     justify-content: center;
     align-items: center;
-
     height: 100vh;
 }
 
@@ -25,79 +25,64 @@ body {
     text-align: center;
 }
 
+/*-----------------
+PAGE TEXT
+-------------------*/
 h1 {
     margin-bottom: 30px;
     font-size: 3rem;
-
-    /* NEW: White heading */
-    color: #ffffff;
-}
-
-.code-box {
-    width: 250px;
-    margin: 0 auto 20px auto;
-    padding: 20px;
-
-    /* CHANGED: Ocean blue border around room code */
-    border: 2px solid #3189b5;
-
-    /* CHANGED: More rounded corners */
-    border-radius: 10px;
-
-    font-size: 2rem;
-    font-weight: bold;
-    letter-spacing: 5px;
-
-    /* CHANGED: Dark blue room code box */
-    background-color: #173451;
-
-    /* NEW: Make the room code easier to read */
     color: #ffffff;
 }
 
 p {
     font-size: 1rem;
-
-    /* NEW: Light blue instructions */
     color: #b8d9eb;
 }
 
-/* NEW: Add spacing between instruction lines */
+/* Add spacing between instruction lines */
 p + p {
     margin-top: 8px;
 }
+
+/*------------------
+ROOM CODE DISPLAY
+--------------------*/
+.code-box {
+    width: 250px;
+    margin: 0 auto 20px auto;
+    padding: 20px;
+    border: 2px solid #3189b5;
+    border-radius: 10px;
+    font-size: 2rem;
+    font-weight: bold;
+    letter-spacing: 5px;
+    background-color: #173451;
+    color: #ffffff;
+}
+
+/*------------------
+BACK BUTTON
+--------------------*/
 
 button {
     position: absolute;
     top: 20px;
     left:20px;
     padding: 10px 15px;
-
-    /* CHANGED: Ocean blue button border */
     border: 1px solid #3189b5;
-
-    /* CHANGED: Ocean blue button */
     background-color: #3189b5;
-
     color: white;
     cursor: pointer;
-
-    /* NEW: Rounded button corners */
     border-radius: 6px;
-
-    /* NEW: Smooth hover effect */
     transition: background-color 0.2s ease;
 }
 
+/*Button hover effect*/
 button:hover {
-    /* CHANGED: Brighter blue when hovering */
     background-color: #65c7ed;
-
-    /* NEW: Dark text on hover */
     color: #0b1d33;
 }
-
-/* NEW: Yellow outline for keyboard accessibility */
+/*Keyboard accessibilitu highlight*/
 button:focus-visible {
     outline: 3px solid #ffcc00;
     outline-offset: 3px;
