@@ -124,13 +124,14 @@ def join_game():
     })
     
     
-# Saves a player's ship locations after the player presses the Ready button    
+# Saves a player's ship locations after the player 
+# presses the Ready button    
 @app.route("/save_ships", methods=["POST"])
 def save_ships():
     
     data = request.json
     
-    room_code = data["room_code"]    
+    room_code = data["room_code"].upper()    
     player = data["player"]
     ships = data["ships"]
     
@@ -192,7 +193,7 @@ def game_status(room_code):
 @app.route("/player_ready", methods=["POST"])
 def player_Ready():
     data = request.json
-    room_code = data["room_code"]
+    room_code = data["room_code"].upper()
     player = data["player"]
     
     print("READY BUTTON PRESSED")
@@ -257,7 +258,7 @@ def fire_shot():
     
     data = request.json
     
-    room_code = data["room_code"]
+    room_code = data["room_code"].upper()
     player = data["player"]
     target = data["target"]
     

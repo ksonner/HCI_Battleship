@@ -907,6 +907,21 @@
             };
             // Save occupied ship cells for gameplay screen 
             localStorage.setItem("occupiedCells", occupiedCells);
+
+
+
+
+            
+
+            // test code 
+            console.log("Room Code:", localStorage.getItem("roomCode"));
+            console.log("Player Role:", localStorage.getItem("playerRole"));
+
+
+
+
+
+
             // Send ship locations to the server
             fetch("/save_ships",{
                 method: "POST",
