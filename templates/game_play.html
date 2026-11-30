@@ -122,7 +122,7 @@
         // Stores the current state of the game 
         let myTurn = false;
         let gameEnded = false;
-        var turnCheck;
+        let shotPending = false;
 
         // Stores keyboard navigation information 
         selectedCell = "opponent-A1";
@@ -132,7 +132,7 @@
 
         // Board helper data
         letters = "ABCDEFGHIJ";
-        occupiedCells = localStorage.getItem("occupiedCells").split(",");
+        occupiedCells = sessionStorage.getItem("occupiedCells").split(",");
 
         // creates and displays a ship on the players board
         // Builds all visual ship comonents and positions them 
@@ -213,10 +213,10 @@
         };
         
         const roomCode =
-            localStorage.getItem("roomCode");
+            sessionStorage.getItem("roomCode");
         
         const playerRole =
-            localStorage.getItem("playerRole");
+            sessionStorage.getItem("playerRole");
         
         // Load and display the player's ships from the server 
         fetch(`/get_ships/${roomCode}/${playerRole}`)
@@ -243,69 +243,88 @@
             console.error(error);
         });
 
-        // Fires a shot at an opponent cell and updates the board based on the results
-        function fireShot(cell) {
-            // Ignore input if it isn't your turn 
-            if(!myTurn){
-                return;
-            }
-            // Ignore input if the game is over
-            if(gameEnded){
-                return;
-            }
-            // Prevent firing at the same location twice 
-            if(cell.classList.contains("shot")){
-                return;
-            }
-            
-            // Send shot information to the server 
-            fetch("/fire_shot", {
+        // Fires a shot and processes the server response
+        async function fireShot(cell) {
+
+        // Prevent invalid or simultaneous shots
+        if (!myTurn || gameEnded || shotPending) {
+            return;
+        }
+
+        // Prevent firing at the same location twice
+        if (cell.classList.contains("shot")) {
+            return;
+        }
+
+        // Lock shooting until the server responds
+        shotPending = true;
+
+        try {
+
+            // Send shot information to the server
+            const response = await fetch("/fire_shot", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    room_code: localStorage.getItem("roomCode"),
-                    player: localStorage.getItem("playerRole"),
+                    room_code: roomCode,
+                    player: playerRole,
                     target: cell.id
                 })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if(!data.success) {
-                    alert(data.message);
-                    return;
-                }
-
-                // Update the cell based on whether the shot was a hit or a miss  
-                if(data.hit) {
-                    cell.style.backgroundColor = "red";
-                    addFireEffect(cell.id);
-                } else {
-                    cell.style.backgroundColor = "lightgray";
-                }
-                cell.classList.add("shot");
-                
-                // Display the victory popup if the game is over 
-                if(data.game_over){
-                    document.getElementById(selectedCell).classList.remove("selected");
-                    gameEnded = true;
-
-                    const popup =
-                    document.getElementById("game-over-popup");
-                    const message = 
-                    document.getElementById("game-over-message");
-
-                    message.textContent = "YOU WIN!";
-                    popup.style.display = "inline-block";
-                    document.getElementById("main").classList.add("background");
-                } else {
-                    turnCheck = setInterval(() => {
-                        checkTurn();
-                    }, 500);
-                };
             });
-        };
+
+            const data = await response.json();
+
+            // Check whether the shot was accepted
+            if (!data.success) {
+                alert(data.message);
+
+                // Resynchronize with the server
+                myTurn = false;
+                return;
+            }
+
+            // Display the result of the shot
+            if (data.hit) {
+                cell.style.backgroundColor = "red";
+                addFireEffect(cell.id);
+            } else {
+                cell.style.backgroundColor = "lightgray";
+            }
+
+            cell.classList.add("shot");
+
+            // End the game if the player won
+            if (data.game_over) {
+                endGame(data.winner);
+                return;
+            }
+
+            // End the player's turn
+            myTurn = false;
+
+            // Display the waiting popup
+            document.getElementById("turn-popup")
+                .style.display = "block";
+
+            document.getElementById("main")
+                .classList.add("background");
+
+        } catch (error) {
+
+            console.error("Error firing shot:", error);
+
+            // Resynchronize in case the server processed the shot
+            myTurn = false;
+
+        } finally {
+
+            // Unlock shooting after processing the request
+            shotPending = false;
+
+        }
+    }
 
         // clicking oppenent's board to send a shot
         document    
@@ -396,116 +415,136 @@
             };
         });
 
-        // Determines whose turn it is and controls popup visibility 
-        function checkTurn() {
-            fetch(`/turn_status/${roomCode}`)
-            .then(response => response.json())
-            .then(data => {
-                const popup =
-                    document.getElementById("turn-popup");
         
-                if(gameEnded){
-                    popup.style.display = "none";
-                    return;
-                };
-                    
-                if (data.turn !== playerRole) {
-                    myTurn = false;
-                    popup.style.display = "block";
-                    document.getElementById("main").classList.add("background");
-                } else {
-                    myTurn = true;
-                    clearInterval(turnCheck);
-                    updateIncomingShots();
-                    if (!gameEnded) {
-                        popup.style.display = "none";
-                        document.getElementById("main").classList.remove("background");
-                    };
-                };
-            });
-        };
+        // Checks for incoming shots and updates the game state
+        async function updateIncomingShots() {
 
-        checkTurn();
+            // Retrieve incoming shots and current game state
+            const response = await fetch(
+                `/get_shots/${roomCode}/${playerRole}`,
+                { cache: "no-store" }
+            );
 
-        if (!myTurn) {
-            turnCheck = setInterval(() => {
-                checkTurn();
-            }, 500);
-        };
+            const data = await response.json();
 
-        // Updated the player's board with shots received from the opponent 
-        function updateIncomingShots(){
-            fetch(`/get_shots/${roomCode}/${playerRole}`)
-            .then(response => response.json())
-            .then(data => {
-                if(!data.success){
-                    return;
-                }
-                data.shots.forEach(shot => {
-                    const cell= document.getElementById(shot);
-
-                    if(!cell){
-                        return;
-                    }
-
-                    // Skip locations that have already been porcessed previously
-                    if(cell.classList.contains("incoming-shot")){
-                        return;
-                    }
-                    cell.classList.add("incoming-shot");
-
-                    // Determine whether the incoming shot was a hit or a miss 
-                    if (occupiedCells.includes(cell.id)) {
-                        cell.style.backgroundColor = "red";
-                        addFireEffect(cell.id);
-                    } else {
-                        cell.style.backgroundColor = "lightgray";
-                    };
-                });
-                checkForWinner();
-            });
-        };
-        
-        // Deteremines whether the game has ended and displays the appropriate win or lose popup
-        function checkForWinner(){
-            if(gameEnded){
+            if (!data.success || gameEnded) {
                 return;
             }
-            fetch(`/winner_status/${roomCode}`)
-            .then(response => response.json())
-            .then(data => {
-                if(!data.game_over) {
+
+            // Process incoming shots
+            data.shots.forEach(shot => {
+
+                const cell = document.getElementById(shot);
+
+                // Ignore invalid or previously processed shots
+                if (!cell || cell.classList.contains("incoming-shot")) {
                     return;
                 }
-                if(data.winner !== playerRole) {
-                    document.getElementById(selectedCell).classList.remove("selected");
-                    gameEnded = true;
 
-                    const popup =
-                    document.getElementById("game-over-popup");
-                    const message =
-                    document.getElementById("game-over-message");
+                cell.classList.add("incoming-shot");
 
-                    message.textContent = "YOU LOSE!";
-                    popup.style.display = "inline-block";
-                    document.getElementById("main").classList.add("background");
+                // Determine whether the shot hit a ship
+                if (occupiedCells.includes(cell.id)) {
+                    cell.style.backgroundColor = "red";
+                    addFireEffect(cell.id);
+                } else {
+                    cell.style.backgroundColor = "lightgray";
                 }
+
             });
+
+            // End the game if the opponent won
+            if (data.game_over) {
+                endGame(data.winner);
+                return;
+            }
+
+            // Determine whose turn it is
+            myTurn = data.turn === playerRole;
+
+            const popup = document.getElementById("turn-popup");
+            const main = document.getElementById("main");
+
+            // Update the waiting popup
+            if (myTurn) {
+                popup.style.display = "none";
+                main.classList.remove("background");
+            } else {
+                popup.style.display = "block";
+                main.classList.add("background");
+            }
+        }
+        
+        // Ends the game and displays the result
+        function endGame(winner) {
+
+            gameEnded = true;
+            myTurn = false;
+
+            // Remove the selected cell highlight
+            document.getElementById(selectedCell)
+                .classList.remove("selected");
+
+            // Hide the waiting popup
+            document.getElementById("turn-popup")
+                .style.display = "none";
+
+            const popup =
+                document.getElementById("game-over-popup");
+
+            const message =
+                document.getElementById("game-over-message");
+
+            // Display the appropriate result
+            if (winner === playerRole) {
+                message.textContent = "YOU WIN!";
+            } else {
+                message.textContent = "YOU LOSE!";
+            }
+
+            // Display the game-over popup
+            popup.style.display = "inline-block";
+
+            document.getElementById("main")
+                .classList.add("background");
+        }
+        
+        // Wait for the opponent to complete their turn
+        async function waitForOpponent() {
+
+            // Stop checking once the game ends
+            if (gameEnded) {
+                return;
+            }
+
+            // Only contact the server while waiting
+            if (!myTurn && !shotPending) {
+
+                try {
+                    await updateIncomingShots();
+                } catch (error) {
+                    console.error("Error checking incoming shots:", error);
+                }
+
+            }
+
+            // Schedule the next check
+            if (!gameEnded) {
+                setTimeout(waitForOpponent, 1000);
+            }
         }
 
-        // Repeatedly check for incoming shots and game status 
-        setInterval(() => {
-            updateIncomingShots();
-            checkForWinner();
-        }, 1000);
+        // Start the game loop
+        waitForOpponent();
+        
 
         // Returns the player to the home screen and clears saved game data from local storage
         document.getElementById("play-again-btn")
             .addEventListener("click", () => {
                 // clear old game data
-                localStorage.removeItem("roomCode");
-                localStorage.removeItem("playerRole");
-                localStorage.removeItem("occupiedCells");
+                sessionStorage.removeItem("roomCode");
+                sessionStorage.removeItem("playerRole");
+                sessionStorage.removeItem("occupiedCells");
                 // Return to home screen 
                 window.location.href = "/";
         });

@@ -38,7 +38,7 @@
     setInterval(() => {
         // Request the current ready status from the server 
         fetch(
-            `/ready_status/${localStorage.getItem("roomCode")}`
+            `/ready_status/${sessionStorage.getItem("roomCode")}`
         )
         // Convert the server response into JSON 
         .then(response => response.json())

@@ -78,13 +78,13 @@
 
                     // Save the room code locally so into
                     // can be used on future pages 
-                    localStorage.setItem(
+                    sessionStorage.setItem(
                         "roomCode",
                         roomCode
                     );
 
                     // Mark this player as the guest 
-                    localStorage.setItem(
+                    sessionStorage.setItem(
                         "playerRole",
                         "guest"
                     );
@@ -93,11 +93,11 @@
                     // was stored correctly 
                     console.log(
                         "Room Code:",
-                        localStorage.getItem("roomCode"),
+                        sessionStorage.getItem("roomCode"),
                     );
                     console.log(
                         "Role:",
-                        localStorage.getItem("playerRole")
+                        sessionStorage.getItem("playerRole")
                     );
                     console.log("Redirecting to Battleship..."
                     );

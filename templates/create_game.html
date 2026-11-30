@@ -45,13 +45,13 @@
             roomCode = data.room_code;
 
             // Store the room code logically so it can be accessed on other pages 
-            localStorage.setItem(
+            sessionStorage.setItem(
                 "roomCode",
                 roomCode
             );
 
             // Mark this player as host 
-            localStorage.setItem(
+            sessionStorage.setItem(
                 "playerRole",
                 "host"
             );

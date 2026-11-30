@@ -1,6 +1,6 @@
 import socket # for peer-to-peer communication
 from flask import Flask, render_template, request, jsonify 
-import random
+import random 
 import string 
 
 # creating the flask app
@@ -269,6 +269,13 @@ def fire_shot():
     
     game = games[room_code]
     
+    # prevent shots after the game has ended
+    if game["game_over"]:
+        return jsonify({
+            "success": False,
+            "message": "The game has already ended"
+        })
+    
     if game["turn"] != player:
         return jsonify({
             "success": False,
@@ -279,11 +286,17 @@ def fire_shot():
     # the coordinate matches the server format 
     target = target.replace("opponent-", "")
     
-    # Record the target location in the player's shot history 
-    if player == "host":
-        game["host_shots"].append(target)
-    else:
-        game["guest_shots"].append(target)
+    # Retrieve the player's shot history 
+    player_shots = game[f"{player}_shots"]
+    
+    # Prevent shooting the same location twice
+    if target in player_shots:
+        return jsonify({
+            "success": False,
+            "message": "You have already fired at this location"
+        })
+    # Record the new shot 
+    player_shots.append(target)
     
     # Track whether the shot hits an enemy ship 
     hit = False
@@ -318,31 +331,23 @@ def fire_shot():
                 break
         if hit: 
             break
+    
+    
+    # Check for victory only after a successful hit
+    if hit:
+        if all_ships_sunk(
+            enemy_ships,
+            game[f"{player}_shots"]
+        ):
+            game["game_over"] = True
+            game["winner"] = player
 
-    if player == "host":
-        game["turn"] = "guest"
-    else:
-        game["turn"] = "host"
-     
-    # check if victory after a successfull hit        
-    if player == "host":
-        
-        # host shoots guest ships
-        if all_ships_sunk(
-            game["guest_ships"],
-            game["host_shots"]
-        ):
-            game["game_over"] = True
-            game["winner"] = "host"
-    else:
-        
-        # guest shoots host ships 
-        if all_ships_sunk(
-            game["host_ships"],
-            game["guest_shots"]
-        ):
-            game["game_over"] = True
-            game["winner"] = "guest"                
+    # Switch turns if the game is still active
+    if not game["game_over"]:
+        if player == "host":
+            game["turn"] = "guest"
+        else:
+            game["turn"] = "host"       
      
     # Send the shot result back to the client             
     return jsonify({
@@ -388,19 +393,26 @@ def winner_status(room_code):
 # so the player's board can be updated 
 @app.route("/get_shots/<room_code>/<player>")
 def get_shots(room_code, player):
+    
+    room_code = room_code.strip().upper()
+
     if room_code not in games:
         return jsonify({"success": False})
+
     game = games[room_code]
-    
+
     if player == "host":
         shots_against_me = game["guest_shots"]
     else:
         shots_against_me = game["host_shots"]
-        
+
     return jsonify({
         "success": True,
-        "shots": shots_against_me
-    })    
+        "shots": shots_against_me,
+        "turn": game["turn"],
+        "game_over": game["game_over"],
+        "winner": game["winner"]
+    })
   
 
 # ---------------    
