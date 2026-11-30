@@ -707,8 +707,14 @@
                 case "Return":
                     if (!selectionVisible) {
                         selectionVisible = true;
-                        document.getElementById(selectedCell).classList.add("selected");
-                        break;
+                        if (selectedShip === null) {
+                            document.getElementById(selectedCell).classList.add("selected");
+                            break;
+                        } else {
+                            selectedCell = selectedShip.dataset.startCell;
+                            selectX = letters.indexOf(selectedCell[0]) + 1;
+                            selectY = parseInt(selectedCell.substring(1));
+                        };
                     };
                     clearHighlights();
                     if (selectedShip !== null) {
@@ -779,19 +785,6 @@
                 };
 
                 shipCells = [];
-
-                if (selectedShip !== null) {
-                    selectedShip.classList.remove("selected");
-                    selectedShip = null;
-                };
-
-                for (const ship of ships) {
-                    if (ship.dataset.startCell === draggedShip.dataset.startCell) {
-                        selectedShip = ship;
-                        selectedShip.classList.add("selected");
-                        break;
-                    };
-                };
 
                 cellId = cell.id;
 
