@@ -93,3 +93,22 @@ HIT EFFECTS
     /*Keep fire above ships and cells*/ 
     z-index: 1000;
 }
+
+/*------------------------
+SHOT RESULT STYLING
+--------------------------*/
+#opponent-board .hit-cell {
+    background-color: red;
+}
+
+#opponent-board .miss-cell {
+    background-color: lightgray;
+}
+
+/*------------------------
+DESTROYED SHIP STYLING
+--------------------------*/
+#opponent-board .destroyed-ship {
+    pointer-events: none;
+    z-index: 10;
+}

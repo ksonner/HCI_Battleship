@@ -298,8 +298,9 @@ def fire_shot():
     # Record the new shot 
     player_shots.append(target)
     
-    # Track whether the shot hits an enemy ship 
+    # Track whether the shot hits or destroys an enemy ship 
     hit = False
+    sunk_ship = None 
     
     # Determines which fleet should be checked 
     # based on who fired the shot 
@@ -328,8 +329,14 @@ def fire_shot():
                 
             if current == target:
                 hit = True
+
+                # Check whether every cell of this ship has been hit
+                if all_ships_sunk([ship], player_shots):
+                    sunk_ship = ship
+
                 break
-        if hit: 
+
+        if hit:
             break
     
     
@@ -354,6 +361,7 @@ def fire_shot():
         "success": True,
         "hit": hit,
         "target": target,
+        "sunk_ship": sunk_ship,
         "next_turn": game["turn"],
         "game_over": game["game_over"],
         "winner": game["winner"]

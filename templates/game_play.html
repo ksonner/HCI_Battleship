@@ -148,7 +148,14 @@
             // Create the main ship container
             const ship = document.createElement("div");
             const inner = document.createElement("div");
-            ship.id = shipType;
+
+            // Assign a unique ID depending on the board
+            if (startCell.startsWith("opponent-")){
+                ship.id = "destroyed-" + startCell;
+                ship.classList.add("destroyed-ship");
+            } else {
+                ship.id = shipType;
+            }
             ship.classList.add("ship", direction, shipType);
             inner.classList.add("ship-inner", direction);
 
@@ -211,6 +218,22 @@
             ship.appendChild(inner);
             cell.appendChild(ship);
         };
+        // Reveal an opponent's ship once it has been destroyed 
+        function revealSunkShip(ship){
+            const startCell = "opponent-" + ship.startCell;
+
+            // Prevent duplicate destryoyed ships
+            if (document.getElementById("destroyed-" + startCell)){
+                return;
+            }
+            // Create the destroyed ship on the opponent's board
+            createShip(
+                startCell,
+                parseInt(ship.length),
+                ship.direction,
+                ship.type
+            );
+        }
         
         const roomCode =
             sessionStorage.getItem("roomCode");
@@ -287,13 +310,18 @@
 
             // Display the result of the shot
             if (data.hit) {
-                cell.style.backgroundColor = "red";
+                cell.classList.add("hit-cell");
                 addFireEffect(cell.id);
             } else {
-                cell.style.backgroundColor = "lightgray";
+                cell.classList.add("miss-cell");
             }
 
             cell.classList.add("shot");
+
+            // Reveal the entire ship if it has been destroyed 
+            if(data.sunk_ship) {
+                revealSunkShip(data.sunk_ship);
+            }
 
             // End the game if the player won
             if (data.game_over) {
