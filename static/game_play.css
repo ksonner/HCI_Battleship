@@ -1,3 +1,4 @@
+
 /*------------------------
 GAME PLAY LAYOUT
 --------------------------*/
@@ -111,4 +112,48 @@ DESTROYED SHIP STYLING
 #opponent-board .destroyed-ship {
     pointer-events: none;
     z-index: 10;
+}
+
+/*------------------------
+FINAL MILESTONE: GAME OVER STYLING
+--------------------------*/
+
+/*Increase the size of the win and lose popup*/
+#game-over-popup {
+    width: 420px;
+    max-width: 90vw;
+    box-sizing: border-box;
+    padding: 45px 30px;
+    border-radius: 18px;
+}
+
+/*Increase the size of the win and lose message*/
+#game-over-message {
+    font-size: 40px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+/*Improve the appearance of the Play Again button*/
+#play-again-btn {
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 15px 35px;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+/*Add hover feedback to the button*/
+#play-again-btn:hover {
+    background-color: #1d4ed8;
+}
+
+/*Improve keyboard accessibility*/
+#play-again-btn:focus-visible {
+    outline: 3px solid #65c7ed;
+    outline-offset: 4px;
 }
