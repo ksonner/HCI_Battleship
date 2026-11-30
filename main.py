@@ -1,4 +1,3 @@
-import socket # for peer-to-peer communication
 from flask import Flask, render_template, request, jsonify 
 import random 
 import string 
