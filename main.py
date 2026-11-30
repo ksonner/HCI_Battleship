@@ -432,4 +432,90 @@ if __name__ == "__main__":
 
 # ---------------
 # Voice control 
+# 11 - 30 - 2026 
+
+# Experimental voice control prototype
+# Uses Faster-Whisper to recognize spoken commands.
+# Not integrated into the final gameplay interface.
+
+def recognize_voice_command():
+    import sounddevice as sd
+    from faster_whisper import WhisperModel
+
+    sample_rate = 16000
+    duration = 5
+
+    # Load speech recognition model
+    model = WhisperModel("base", device="cpu", compute_type="int8")
+
+    # Record audio from microphone
+    print("Listening for ship placement command...")
+
+    audio = sd.rec(
+        int(duration * sample_rate),
+        samplerate=sample_rate,
+        channels=1,
+        dtype="float32"
+    )
+
+    sd.wait()
+
+    # Convert the speech that was recorded into text 
+    segments, info = model.transcribe(
+        audio.flatten(),
+        language="en"
+    )
+
+    command = " ".join(segment.text for segment in segments)
+
+    return command.strip()
+
+
+# Process the recognized ship placement command
+def process_voice_command(command):
+    command = command.lower().strip().rstrip(".")
+    words = command.split()
+
+    ship_names = [
+        "carrier",
+        "battleship",
+        "cruiser",
+        "submarine",
+        "destroyer"
+    ]
+
+    # Check command format
+    if len(words) != 4 or words[0] != "place":
+        return None
+
+    ship = words[1]
+
+    if ship not in ship_names:
+        return None
+
+    # Extract start and end coords
+    start_cell = words[2].upper()
+    end_cell = words[3].upper()
+
+    return {
+        "ship": ship,
+        "startCell": start_cell,
+        "endCell": end_cell
+    }
+
+
+# Experimental voice recognition test
+# Disabled to prevent microphone recording during gameplay.
+
+# command = recognize_voice_command() (designed to listen to players voice and convert it into text)
+# placement = process_voice_command(command) (designed to take the players text and convert it into action)
+# print(placement)
+
+# Fuiture Implementation: 
+# Validate board ship lengths and coordinates 
+# Improve recognition of letters and numbers that are spoken 
+# Get audio directly from players browser
+# Complete in entirety multiplayer voice control recognition 
+
+
 #----------------
